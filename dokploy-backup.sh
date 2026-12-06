@@ -210,7 +210,7 @@ mirror_all() {
     if $LIST_ONLY; then echo "  files     $key  <-  $src"; continue; fi
     meta="files-meta/${key//\//_}.txt.gz"
     if rclone sync "$src" "$REMOTE/files/$key" --backup-dir "$REMOTE/files-old/$DAY/$key" \
-         --links --fast-list "${RC[@]}" "${args[@]}" -q; then
+         --links --create-empty-src-dirs --fast-list "${RC[@]}" "${args[@]}" -q; then
       (cd "$src" && find . -printf '%U:%G %m %P\n') | gzip | up "$meta" || fail "files $key: owners list"
       log "files $key"
       g "### $key"
