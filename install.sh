@@ -98,16 +98,17 @@ else
     echo "and paste the code here (it stays hidden). Connecting Google Drive for the very first time? Just press Enter."
     CODE=$(secret "Connection code")
   fi
-  mkdir -p /root/.config/rclone && chmod 700 /root/.config/rclone
+  RCLONE_CONF=$(rclone config file | tail -1)
+  mkdir -p "$(dirname "$RCLONE_CONF")" && chmod 700 "$(dirname "$RCLONE_CONF")"
   if [ -n "$CODE" ]; then
     CONF_TEXT=$(echo "$CODE" | base64 -d 2>/dev/null | gunzip 2>/dev/null || true)
     grep -q '^\[gdrive\]' <<< "$CONF_TEXT" && grep -q '^\[gcrypt\]' <<< "$CONF_TEXT" \
       || { echo "That connection code is not valid. Copy it again, all of it."; exit 1; }
-    (umask 077; printf '%s\n' "$CONF_TEXT" >> /root/.config/rclone/rclone.conf)
+    (umask 077; printf '%s\n' "$CONF_TEXT" >> "$RCLONE_CONF")
   else
     first_connect
   fi
-  chmod 600 /root/.config/rclone/rclone.conf
+  chmod 600 "$RCLONE_CONF"
   echo "connect test" | rclone rcat "gcrypt:.connect-test-$SERVER_NAME"
   rclone deletefile --drive-use-trash=false "gcrypt:.connect-test-$SERVER_NAME"
   echo "connected: backups go to Google Drive, folder dokploy-all-backups/$SERVER_NAME/"
