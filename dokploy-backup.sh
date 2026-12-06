@@ -28,7 +28,7 @@ load_conf() {
   # shellcheck disable=SC1090
   . "$CONF"
   : "${SERVER_NAME:?SERVER_NAME is not set in $CONF}"
-  KEEP_DAYS=${KEEP_DAYS:-30}
+  KEEP_DAYS=${KEEP_DAYS:-15}
   EXCLUDE=${EXCLUDE:-}
   REMOTE="gcrypt:$SERVER_NAME"
   DAY=$(date -u +%Y-%m-%d)
@@ -303,12 +303,8 @@ connection_code() {
   echo
 }
 
-update() {
-  local tmp; tmp=$(mktemp)
-  curl -fsSL "$REPO_RAW/dokploy-backup.sh" -o "$tmp" && bash -n "$tmp" \
-    && install -m 755 "$tmp" "$(readlink -f "$0")" && echo "dokploy-backup is up to date."
-  rm -f "$tmp"
-}
+# The installer from GitHub: it keeps this server's settings and Google Drive connection.
+update() { DOKPLOY_BACKUP_NOW=no bash <(curl -fsSL "$REPO_RAW/install.sh"); }
 
 LIST_ONLY=false
 case "${1:-run}" in

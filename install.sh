@@ -29,13 +29,18 @@ rclone version | head -1
 
 step "2/5 dokploy-backup"
 mkdir -p /opt/dokploy-backup
+SRC=$(mktemp -d)
 if [ -f "$DIR/dokploy-backup.sh" ]; then
-  [ "$DIR" = /opt/dokploy-backup ] || cp "$DIR"/dokploy-backup.sh "$DIR"/install.sh "$DIR"/README.md /opt/dokploy-backup/
+  cp "$DIR"/dokploy-backup.sh "$DIR"/install.sh "$DIR"/README.md "$SRC"/
 else
-  for f in dokploy-backup.sh install.sh README.md; do curl -fsSL "$REPO_RAW/$f" -o "/opt/dokploy-backup/$f"; done
+  for f in dokploy-backup.sh install.sh README.md; do curl -fsSL "$REPO_RAW/$f" -o "$SRC/$f"; done
 fi
-sed -i 's/\r$//' /opt/dokploy-backup/*.sh   # in case Windows line endings slipped in
-chmod 755 /opt/dokploy-backup/*.sh
+sed -i 's/\r$//' "$SRC"/*.sh   # in case Windows line endings slipped in
+bash -n "$SRC/dokploy-backup.sh"
+# install writes a new file instead of overwriting: a backup running right now keeps its old copy.
+install -m 755 "$SRC/dokploy-backup.sh" "$SRC/install.sh" /opt/dokploy-backup/
+install -m 644 "$SRC/README.md" /opt/dokploy-backup/
+rm -rf "$SRC"
 ln -sf /opt/dokploy-backup/dokploy-backup.sh /usr/local/bin/dokploy-backup
 echo "installed in /opt/dokploy-backup, command: dokploy-backup"
 
@@ -53,7 +58,7 @@ else
   cat > /etc/dokploy-backup.conf <<EOF
 # dokploy-backup settings. Everything else is found automatically every night.
 SERVER_NAME=$SERVER_NAME   # folder in Google Drive: dokploy-all-backups/$SERVER_NAME/
-KEEP_DAYS=30   # days of database backups and of old file versions to keep
+KEEP_DAYS=15   # days of database backups and of old file versions to keep
 EXCLUDE=""     # names to skip, separated by spaces: app/service names, volume names, or host/<path>
 EOF
   NEW_CONF=true

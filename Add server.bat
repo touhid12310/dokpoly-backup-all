@@ -35,13 +35,13 @@ call :allow %TARGET% "%PORTOPT%" || goto failed
 
 echo.
 echo [1/3] Copying dokploy-backup to %HOST% ...
-tar -cf - -C "%~dp0." install.sh dokploy-backup.sh README.md | %SSH% %PORTOPT% %TARGET% "mkdir -p /opt/dokploy-backup && tar --no-same-owner -xf - -C /opt/dokploy-backup" || goto failed
+tar -cf - -C "%~dp0." install.sh dokploy-backup.sh README.md | %SSH% %PORTOPT% %TARGET% "rm -rf /tmp/dokploy-backup-src && mkdir -p /tmp/dokploy-backup-src && tar --no-same-owner -xf - -C /tmp/dokploy-backup-src" || goto failed
 
 echo [2/3] Copying your Google Drive connection from the main server (it is not shown) ...
 %SSH% %MAIN% "dokploy-backup connection-code 2>/dev/null" | %SSH% %PORTOPT% %TARGET% "umask 077; cat > /root/.dokploy-backup-code" || goto failed
 
 echo [3/3] Installing on %HOST% ...
-%SSH% -t %PORTOPT% %TARGET% "DOKPLOY_BACKUP_CODE_FILE=/root/.dokploy-backup-code bash /opt/dokploy-backup/install.sh" || goto failed
+%SSH% -t %PORTOPT% %TARGET% "DOKPLOY_BACKUP_CODE_FILE=/root/.dokploy-backup-code bash /tmp/dokploy-backup-src/install.sh; s=$?; rm -rf /tmp/dokploy-backup-src; exit $s" || goto failed
 echo.
 echo All done for %HOST%.
 pause

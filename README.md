@@ -12,9 +12,16 @@ On your PC, double-click **`Add server.bat`** and type the server's IP.
 - Your Google Drive connection is copied from the main server; you never type or paste it.
 - At the end it lists what it found and offers to run the first backup.
 
-Running it again on a server updates it. (Without the PC app: on the server, run
-`bash /opt/dokploy-backup/install.sh`; with this repo public, also
-`bash <(curl -fsSL https://raw.githubusercontent.com/touhid12310/dokpoly-backup-all/main/install.sh)`.)
+Running it again on a server updates it.
+
+Without the PC app, run this as root on the server (it asks the same questions; paste the code
+from `dokploy-backup connection-code` on a server that is already connected):
+
+```
+bash <(curl -fsSL https://raw.githubusercontent.com/touhid12310/dokpoly-backup-all/main/install.sh)
+```
+
+To update a server that is already set up: `dokploy-backup update`.
 
 ## What it backs up, every night at 21:30 UTC
 
@@ -37,7 +44,7 @@ dokploy-all-backups/
     files-old/      files changed or deleted on a day, per day
 ```
 
-30 days are kept (`KEEP_DAYS`). A day counts only if its folder has `COMPLETE` (databases) and
+15 days are kept (`KEEP_DAYS`). A day counts only if its folder has `COMPLETE` (databases) and
 `FILES-DONE` (files). The files are encrypted: read them with rclone, not in the Drive website.
 
 ## On a server
@@ -52,7 +59,7 @@ Log: `/var/log/dokploy-backup.log`. Settings: `/etc/dokploy-backup.conf`:
 
 ```
 SERVER_NAME=shop1   # folder in Google Drive
-KEEP_DAYS=30        # days to keep
+KEEP_DAYS=15        # days to keep
 EXCLUDE=""          # names to skip: app/service names, volume names, or host/<path>
 ```
 
