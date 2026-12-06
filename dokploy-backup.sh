@@ -305,7 +305,9 @@ connection_code() {
   rclone listremotes | grep -qx 'gcrypt:' || { echo "Google Drive is not connected on this server."; exit 1; }
   echo "Connection code. It opens your backups: paste it only into your own server's installer," >&2
   echo "never into a chat, ticket or document." >&2
-  { rclone config show gdrive; rclone config show gcrypt; } | gzip -9 | base64 -w0
+  # The two sections exactly as stored: `rclone config show` would print the crypt password un-obscured,
+  # and a config holding that form cannot open the backups.
+  awk '/^\[/ { keep = ($0 == "[gdrive]" || $0 == "[gcrypt]") } keep' "$(rclone config file | tail -1)" | gzip -9 | base64 -w0
   echo
 }
 
