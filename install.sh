@@ -1,6 +1,5 @@
 #!/bin/bash
-# Installs (or updates) dokploy-backup on this server. Run as root, either from your PC with
-# "Add server.bat", or on the server itself:
+# Installs (or updates) dokploy-backup on this server. Run as root:
 #   bash <(curl -fsSL https://raw.githubusercontent.com/touhid12310/dokpoly-backup-all/main/install.sh)
 # It asks only what it cannot work out. Answers can also come from the environment:
 #   DOKPLOY_BACKUP_NAME       this server's folder name in Google Drive

@@ -172,6 +172,7 @@ backup_secrets() {
 # --- files -------------------------------------------------------------------------------------
 
 declare -A MIRRORS=()   # Drive key -> host directory
+declare -A SKIPPED_CACHE=()
 
 find_files() {
   local c n type vname src dst
@@ -183,6 +184,9 @@ find_files() {
       [ -n "$src" ] && [ -z "${DB_DATA[$src]:-}" ] || continue
       case $type in
         volume)
+          # A cache (deno-cache, npm_cache, ...) rebuilds itself, and thousands of small files
+          # upload slowly: Google Drive takes only a few new files a second.
+          if [[ $vname =~ (^|[-_.])cache([-_.]|$) ]]; then SKIPPED_CACHE[$vname]=1; continue; fi
           [ -z "${DB_DATA["vol:$vname"]:-}" ] && ! skip "$vname" && MIRRORS["volumes/$vname"]=$src ;;
         bind)
           [ -d "$src" ] && [ "$src" != / ] || continue
@@ -279,7 +283,9 @@ list() {
   backup_secrets
   find_files
   mirror_all
+  [ ${#SKIPPED_CACHE[@]} -gt 0 ] && echo "  skipped (cache volumes): ${!SKIPPED_CACHE[*]}"
   [ -n "$EXCLUDE" ] && echo "  skipped (EXCLUDE): $EXCLUDE"
+  return 0
 }
 
 status() {
