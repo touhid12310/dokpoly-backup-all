@@ -26,8 +26,10 @@ Update a server later with `dokploy-backup update` (it keeps the settings and th
 | Every app's files: Docker volumes and data folders (uploads, media, storage) | A mirror: only new and changed files are uploaded |
 | Dokploy: `/etc/dokploy` (compose files, `.env`, Traefik, certificates) and its secrets | Mirror and a copy of the secrets |
 
-Not backed up: app code (Dokploy rebuilds it from git), Redis (a cache), cache volumes (names like
-`*-cache`), logs. Everything is encrypted before it leaves the server.
+Redis gets no dump; its data volume is copied as files. Not backed up: app code (Dokploy rebuilds it
+from git), cache volumes (names like `*-cache`), logs, and files an app writes inside its container
+without a volume (Dokploy loses those on every redeploy too). Everything is encrypted before it
+leaves the server.
 
 ## In Google Drive
 
